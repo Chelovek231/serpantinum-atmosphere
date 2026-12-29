@@ -563,8 +563,14 @@ Popup {
                             delegate: Rectangle {
                                 id: toggleChip
                                 required property var modelData
-                                readonly property bool active: {
+                                readonly property bool permitted: {
                                     if (!root.svc) return false;
+                                    if (modelData.key === "desktopOnly") return root.svc.hasCompositorPerm;
+                                    if (modelData.key === "batterySaver") return root.svc.hasSystemPerm;
+                                    return true;
+                                }
+                                readonly property bool active: {
+                                    if (!permitted || !root.svc) return false;
                                     if (modelData.key === "themeTint") return root.svc.themeTint;
                                     if (modelData.key === "desktopOnly") return root.svc.desktopOnly;
                                     return root.svc.batterySaver;
@@ -573,25 +579,27 @@ Popup {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: root.s(28)
                                 radius: root.theme ? root.theme.borderRadius : 8
-                                scale: chipMouse.pressed ? 0.94 : (chipHover.hovered ? 1.03 : 1.0)
+                                opacity: permitted ? 1.0 : 0.42
+                                scale: (permitted && chipMouse.pressed) ? 0.94 : ((permitted && chipHover.hovered) ? 1.03 : 1.0)
                                 color: {
                                     if (!root.theme) return active ? "#cba6f7" : "#313244";
                                     if (active) return Qt.tint(root.theme.surface1, Qt.alpha(root.theme.mauve, 0.28));
-                                    if (chipHover.hovered) return root.theme.surface2;
+                                    if (permitted && chipHover.hovered) return root.theme.surface2;
                                     return root.theme.surface1;
                                 }
 
+                                Behavior on opacity { NumberAnimation { duration: 150 } }
                                 Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutQuint } }
                                 Behavior on color { ColorAnimation { duration: 150 } }
 
-                                HoverHandler { id: chipHover }
+                                HoverHandler { id: chipHover; enabled: toggleChip.permitted }
 
                                 RowLayout {
                                     anchors.centerIn: parent
                                     spacing: root.s(4)
 
                                     PluginIcon {
-                                        text: toggleChip.modelData.icon
+                                        text: toggleChip.permitted ? toggleChip.modelData.icon : "󰌾"
                                         font.pixelSize: root.s(12)
                                         color: toggleChip.active
                                             ? (root.theme ? root.theme.mauve : "#cba6f7")
@@ -606,7 +614,9 @@ Popup {
                                         font.weight: toggleChip.active ? Font.DemiBold : Font.Medium
                                         color: toggleChip.active
                                             ? (root.theme ? root.theme.mauve : "#cba6f7")
-                                            : (root.theme ? root.theme.text : "#cdd6f4")
+                                            : (toggleChip.permitted
+                                                ? (root.theme ? root.theme.text : "#cdd6f4")
+                                                : (root.theme ? root.theme.subtext0 : "#a6adc8"))
                                         Behavior on color { ColorAnimation { duration: 150 } }
                                     }
                                 }
@@ -614,9 +624,10 @@ Popup {
                                 MouseArea {
                                     id: chipMouse
                                     anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
+                                    enabled: toggleChip.permitted
+                                    cursorShape: toggleChip.permitted ? Qt.PointingHandCursor : Qt.ForbiddenCursor
                                     onClicked: {
-                                        if (root.svc) {
+                                        if (root.svc && toggleChip.permitted) {
                                             root.svc.setOption(toggleChip.modelData.key, !toggleChip.active);
                                         }
                                     }
