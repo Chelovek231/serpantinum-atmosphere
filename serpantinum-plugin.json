@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "id": "chelovek231.atmosphere",
+  "name": "@name",
+  "version": "1.0.0",
+  "description": "@description",
+  "authors": [
+    "Chelovek231"
+  ],
+  "license": "AGPL-3.0-or-later",
+  "homepage": "https://github.com/Chelovek231/serpantinum-atmosphere",
+  "tags": [
+    "desktop",
+    "weather",
+    "animation",
+    "aurora",
+    "ambient",
+    "wallpaper",
+    "effects"
+  ],
+  "serpantinum": ">=2.8.0",
+  "api": 1,
+  "icon": "󰖐",
+  "i18n": "i18n",
+  "permissions": [
+    "weather",
+    "compositor",
+    "system"
+  ],
+  "main": "Main.qml",
+  "contributes": {
+    "windows": [
+      {
+        "id": "stage",
+        "file": "AtmosphereWindow.qml",
+        "autostart": true,
+        "perScreen": true
+      }
+    ],
+    "barModules": [
+      {
+        "id": "atmosphere",
+        "name": "@name",
+        "icon": "󰖐",
+        "face": "BarAtmosphere.qml"
+      }
+    ],
+    "popups": [
+      {
+        "id": "control",
+        "file": "AtmospherePopup.qml",
+        "width": 430,
+        "height": 545
+      }
+    ],
+    "settings": [
+      {
+        "key": "enabled",
+        "type": "switch",
+        "label": "@setting_enabled",
+        "description": "@setting_enabled_desc",
+        "default": true
+      },
+      {
+        "key": "preset",
+        "type": "select",
+        "label": "@setting_preset",
+        "description": "@setting_preset_desc",
+        "default": "auto",
+        "options": [
+          { "value": "auto", "label": "@preset_auto" },
+          { "value": "aurora", "label": "@preset_aurora" },
+          { "value": "rain", "label": "@preset_rain" },
+          { "value": "snow", "label": "@preset_snow" },
+          { "value": "sakura", "label": "@preset_sakura" },
+          { "value": "autumn", "label": "@preset_autumn" },
+          { "value": "fireflies", "label": "@preset_fireflies" },
+          { "value": "cosmos", "label": "@preset_cosmos" }
+        ]
+      },
+      {
+        "key": "layer",
+        "type": "select",
+        "label": "@setting_layer",
+        "description": "@setting_layer_desc",
+        "default": "bottom",
+        "options": [
+          { "value": "bottom", "label": "@layer_bottom" },
+          { "value": "top", "label": "@layer_top" }
+        ]
+      },
+      {
+        "key": "intensity",
+        "type": "number",
+        "label": "@setting_intensity",
+        "description": "@setting_intensity_desc",
+        "default": 70,
+        "min": 20,
+        "max": 100,
+        "step": 5,
+        "suffix": "%"
+      },
+      {
+        "key": "speed",
+        "type": "number",
+        "label": "@setting_speed",
+        "description": "@setting_speed_desc",
+        "default": 100,
+        "min": 30,
+        "max": 180,
+        "step": 10,
+        "suffix": "%"
+      },
+      {
+        "key": "opacity",
+        "type": "number",
+        "label": "@setting_opacity",
+        "description": "@setting_opacity_desc",
+        "default": 85,
+        "min": 20,
+        "max": 100,
+        "step": 5,
+        "suffix": "%"
+      },
+      {
+        "key": "wind",
+        "type": "number",
+        "label": "@setting_wind",
+        "description": "@setting_wind_desc",
+        "default": 15,
+        "min": -100,
+        "max": 100,
+        "step": 5,
+        "suffix": "%"
+      },
+      {
+        "key": "themeTint",
+        "type": "switch",
+        "label": "@setting_theme_tint",
+        "description": "@setting_theme_tint_desc",
+        "default": false
+      },
+      {
+        "key": "desktopOnly",
+        "type": "switch",
+        "label": "@setting_desktop_only",
+        "description": "@setting_desktop_only_desc",
+        "default": false
+      },
+      {
+        "key": "batterySaver",
+        "type": "switch",
+        "label": "@setting_battery_saver",
+        "description": "@setting_battery_saver_desc",
+        "default": true
+      },
+      {
+        "key": "showBarLabel",
+        "type": "switch",
+        "label": "@setting_bar_label",
+        "description": "@setting_bar_label_desc",
+        "default": true
+      }
+    ]
+  }
+}
