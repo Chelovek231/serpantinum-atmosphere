@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.sdk
+import qs.reusables
 import "AtmospherePresets.js" as Presets
 
 Popup {
@@ -10,8 +11,11 @@ Popup {
 
     readonly property var svc: (plugin && plugin.main && plugin.main.atmosphereService) ? plugin.main.atmosphereService : null
     readonly property var theme: plugin ? plugin.theme : null
+    readonly property real elementOpacity: (theme && theme.elementOpacity !== undefined) ? theme.elementOpacity : 1.0
+    readonly property bool liquidGlass: theme ? Boolean(theme.liquidGlass) : false
     function s(v) { return plugin ? plugin.s(v) : v; }
     function t(k, fb) { return plugin ? plugin.t(k, fb) : fb; }
+    function surf(c) { return liquidGlass ? c : Qt.alpha(c, elementOpacity); }
 
     property real introFrame: 0.0
     property real introHeader: 0.0
@@ -119,12 +123,22 @@ Popup {
         opacity: root.introFrame
         scale: 0.95 + 0.05 * root.introFrame
         transform: Translate { y: root.s(10) * (1.0 - root.introFrame) }
+        readonly property Item glassBackdropItem: bgBlur
 
-        // Solid borderless popup background matching native Serpantinum shell
+        // Themed popup background with global blur & liquid glass support
         Rectangle {
+            id: popupBg
             anchors.fill: parent
             radius: root.theme ? root.theme.borderRadius : 12
-            color: root.theme ? root.theme.base : "#1e1e2e"
+            color: root.theme ? Qt.alpha(root.theme.base, root.elementOpacity) : "#1e1e2e"
+
+            WallpaperBlur {
+                id: bgBlur
+                z: -1
+                anchors.fill: parent
+                radius: parent.radius
+                surfaceEnabled: root.shown
+            }
         }
 
         ColumnLayout {
@@ -317,6 +331,7 @@ Popup {
             PluginCard {
                 Layout.fillWidth: true
                 implicitHeight: presetGrid.implicitHeight + root.s(14)
+                baseColor: root.surf(root.theme ? root.theme.surface0 : "#313244")
                 opacity: root.introGrid
                 transform: Translate { y: root.s(6) * (1.0 - root.introGrid) }
 
@@ -407,6 +422,7 @@ Popup {
             PluginCard {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                baseColor: root.surf(root.theme ? root.theme.surface0 : "#313244")
                 opacity: root.introControls
                 transform: Translate { y: root.s(6) * (1.0 - root.introControls) }
 
