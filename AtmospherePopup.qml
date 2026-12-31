@@ -16,6 +16,7 @@ Popup {
     function s(v) { return plugin ? plugin.s(v) : v; }
     function t(k, fb) { return plugin ? plugin.t(k, fb) : fb; }
     function surf(c) { return liquidGlass ? c : Qt.alpha(c, elementOpacity); }
+    function chipBg(c) { return Qt.alpha(c, liquidGlass ? 0.35 : elementOpacity); }
 
     property real introFrame: 0.0
     property real introHeader: 0.0
@@ -129,7 +130,7 @@ Popup {
         Rectangle {
             id: popupBg
             anchors.fill: parent
-            radius: root.theme ? root.theme.borderRadius : 12
+            radius: root.theme ? (root.theme.clampedBorderRadius !== undefined ? root.theme.clampedBorderRadius : root.theme.borderRadius) : 12
             color: root.theme ? Qt.alpha(root.theme.base, root.elementOpacity) : "#1e1e2e"
 
             WallpaperBlur {
@@ -357,10 +358,25 @@ Popup {
                             radius: root.theme ? root.theme.borderRadius : 8
                             scale: tileMouse.pressed ? 0.94 : (tileHover.hovered ? 1.035 : 1.0)
                             color: {
+                                if (presetTileGlass.active) return "transparent";
                                 if (!root.theme) return selected ? "#cba6f7" : "#313244";
-                                if (selected) return Qt.tint(root.theme.surface1, Qt.alpha(root.theme.mauve, 0.30));
-                                if (tileHover.hovered) return root.theme.surface2;
-                                return root.theme.surface1;
+                                if (selected) return root.chipBg(Qt.tint(root.theme.surface1, Qt.alpha(root.theme.mauve, 0.30)));
+                                if (tileHover.hovered) return root.chipBg(root.theme.surface2);
+                                return root.chipBg(root.theme.surface1);
+                            }
+
+                            GlassFill {
+                                id: presetTileGlass
+                                z: -1
+                                anchors.fill: parent
+                                radius: parent.radius
+                                tintColor: {
+                                    if (!root.theme) return "#313244";
+                                    if (presetTile.selected) return Qt.tint(root.theme.surface1, Qt.alpha(root.theme.mauve, 0.36));
+                                    if (tileHover.hovered) return root.theme.surface2;
+                                    return root.theme.surface1;
+                                }
+                                tintAmount: presetTile.selected ? 0.34 : (tileHover.hovered ? 0.30 : 0.22)
                             }
 
                             Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutQuint } }
@@ -598,10 +614,25 @@ Popup {
                                 opacity: permitted ? 1.0 : 0.42
                                 scale: (permitted && chipMouse.pressed) ? 0.94 : ((permitted && chipHover.hovered) ? 1.03 : 1.0)
                                 color: {
+                                    if (toggleChipGlass.active) return "transparent";
                                     if (!root.theme) return active ? "#cba6f7" : "#313244";
-                                    if (active) return Qt.tint(root.theme.surface1, Qt.alpha(root.theme.mauve, 0.28));
-                                    if (permitted && chipHover.hovered) return root.theme.surface2;
-                                    return root.theme.surface1;
+                                    if (active) return root.chipBg(Qt.tint(root.theme.surface1, Qt.alpha(root.theme.mauve, 0.28)));
+                                    if (permitted && chipHover.hovered) return root.chipBg(root.theme.surface2);
+                                    return root.chipBg(root.theme.surface1);
+                                }
+
+                                GlassFill {
+                                    id: toggleChipGlass
+                                    z: -1
+                                    anchors.fill: parent
+                                    radius: parent.radius
+                                    tintColor: {
+                                        if (!root.theme) return "#313244";
+                                        if (toggleChip.active) return Qt.tint(root.theme.surface1, Qt.alpha(root.theme.mauve, 0.34));
+                                        if (toggleChip.permitted && chipHover.hovered) return root.theme.surface2;
+                                        return root.theme.surface1;
+                                    }
+                                    tintAmount: toggleChip.active ? 0.34 : (chipHover.hovered ? 0.30 : 0.22)
                                 }
 
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
